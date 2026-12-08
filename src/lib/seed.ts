@@ -110,12 +110,13 @@ export async function seedSamples(users: Record<string, SessionUser>, programs: 
   await prisma.contentItem.update({ where: { id: pending.id }, data: { isSample: true } });
   await submitForReview(creator, pending.id);
 
-  // 4. Diluluskan dua reviewer + pemilik, dijadual dan diterbitkan secara OLOK-OLOK
+  // 4. Diluluskan reviewer (dua jika risiko tinggi) + pemilik, dijadual dan diterbitkan secara OLOK-OLOK
   const ok = await createContent(creator, { title: "[CONTOH] Botol – Threads diterbitkan (olok-olok)", productId: botol.id, platform: "THREADS", country: "MY", language: "ms", contentType: "POST", body: `${suggestDisclosure("ms", "THREADS")}\n\nBotol air keluli tahan karat dengan penutup kedap. Kapasiti 750ml.\n\n${link}` });
   await prisma.contentItem.update({ where: { id: ok.id }, data: { isSample: true } });
   await submitForReview(creator, ok.id);
-  await reviewContent(reviewer1, ok.id, "APPROVE", "Pendedahan jelas di awal. Dakwaan kapasiti ada sumber.");
-  await reviewContent(reviewer2, ok.id, "APPROVE", "Setuju. Tiada janji hasil.");
+  const first = await reviewContent(reviewer1, ok.id, "APPROVE", "Pendedahan jelas di awal. Dakwaan kapasiti ada sumber.");
+  // Reviewer kedua hanya diperlukan jika kandungan berisiko tinggi
+  if (first.status === "IN_REVIEW") await reviewContent(reviewer2, ok.id, "APPROVE", "Setuju. Tiada janji hasil.");
   await ownerApprove(pemilik, ok.id);
   const at = new Date(Date.now() + 5 * 60_000);
   await scheduleContent(publisher, ok.id, at);
