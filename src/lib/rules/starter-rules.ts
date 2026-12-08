@@ -218,5 +218,16 @@ export function starterRules(programIds: { shopee: string; tiktok: string }): Ru
       sourceUrl: "https://seller-my.tiktok.com/university/essay?knowledge_id=10008404",
       sourceNote: "TikTok Shop Content Policy (MY), 16/03/2026. Senarai frasa ialah tafsiran dalaman; peralatan senaman dan bahan pendidikan dikecualikan daripada larangan pengurusan berat badan.",
     },
+    {
+      key: "daily-problem-relevance",
+      name: "Post menyelesaikan masalah harian dan gambar berkaitan",
+      description: "Polisi pemilik: setiap post mesti tunjuk bagaimana produk menyelesaikan masalah harian pelanggan. Gambar atau video mesti produk sebenar atau situasi yang berkaitan, bukan gambar rawak yang tidak berkaitan.",
+      checkType: "MANUAL_CHECK",
+      config: JSON.stringify({ message: "Sahkan: (1) post jelas menyebut masalah harian pelanggan dan cara produk membantu; (2) gambar/video yang akan digunakan ialah produk sebenar atau situasi berkaitan, bukan gambar tidak berkaitan." }),
+      severity: "LOW",
+      onTrigger: "NEEDS_REVIEW",
+      sourceUrl: INTERNAL_SOURCE,
+      sourceNote: "Keputusan pemilik 9 Dis 2026: kandungan mesti fokus menyelesaikan masalah harian pelanggan.",
+    },
   ];
 }

@@ -9,7 +9,6 @@ import { parseRoles, type SessionUser } from "./rbac";
 import { starterRules } from "./rules/starter-rules";
 import { createContent, submitForReview, reviewContent, ownerApprove, scheduleContent, getSettings } from "./workflow";
 import { processDueJobs } from "./publisher";
-import { suggestDisclosure } from "./strategy";
 
 export const SEED_USERS = [
   { email: "pemilik@example.com", name: "Pemilik (Admin)", roles: "ADMIN", isOwner: true },
@@ -75,7 +74,7 @@ export async function seedSamples(users: Record<string, SessionUser>, programs: 
   const botol = await prisma.product.create({
     data: {
       name: "[CONTOH] Botol Air Keluli 750ml", description: "Botol air keluli tahan karat dengan penutup kedap.",
-      targetAudience: "pekerja pejabat dan pelajar", countries: "MY", languages: "ms,en", priceCents: 3990, commissionRate: 5,
+      targetAudience: "pekerja pejabat dan pelajar", customerProblem: "Air jadi suam selepas beberapa jam di pejabat, jadi terpaksa beli air sejuk setiap petang", countries: "MY", languages: "ms,en", priceCents: 3990, commissionRate: 5,
       isSample: true, programId: programs.shopee.id,
       links: { create: [{ url: "https://example.com/contoh-shopee/botol?aff_id=CONTOH123&sub_id=threads&utm_source=affiliate", programId: programs.shopee.id }] },
       claims: { create: [{ text: "Kapasiti 750ml", sourceUrl: "https://example.com/contoh-spesifikasi-botol", sourceNote: "Halaman spesifikasi penjual (contoh)", verifiedAt: new Date() }] },
@@ -85,7 +84,7 @@ export async function seedSamples(users: Record<string, SessionUser>, programs: 
   const lampu = await prisma.product.create({
     data: {
       name: "[CONTOH] Lampu Meja LED Boleh Lipat", description: "Lampu meja LED dengan tiga tahap kecerahan dan port USB-C.",
-      targetAudience: "pelajar dan pekerja dari rumah", countries: "MY", languages: "ms,en", priceCents: null, commissionRate: null,
+      targetAudience: "pelajar dan pekerja dari rumah", customerProblem: "Mata cepat penat bila belajar atau kerja waktu malam kerana lampu bilik terlalu malap atau silau", countries: "MY", languages: "ms,en", priceCents: null, commissionRate: null,
       isSample: true, programId: programs.tiktok.id,
       links: { create: [{ url: "https://example.com/contoh-tiktok/lampu?aff=CONTOH456&src=fb", programId: programs.tiktok.id, expiresAt: new Date("2026-12-01") }] },
       claims: { create: [{ text: "Tiga tahap kecerahan", sourceUrl: "https://example.com/contoh-spesifikasi-lampu", sourceNote: "Halaman produk (contoh)" }] },
@@ -97,7 +96,7 @@ export async function seedSamples(users: Record<string, SessionUser>, programs: 
   const { creator, reviewer1, reviewer2, pemilik, publisher } = users;
 
   // 1. Draf
-  const draft = await createContent(creator, { title: "[CONTOH] Botol – draf Threads", productId: botol.id, platform: "THREADS", country: "MY", language: "ms", contentType: "POST", body: `${suggestDisclosure("ms", "THREADS")}\n\nBotol air keluli untuk ke pejabat. Kapasiti 750ml.\n\n${link}`, aiGenerated: true });
+  const draft = await createContent(creator, { title: "[CONTOH] Botol – draf Threads", productId: botol.id, platform: "THREADS", country: "MY", language: "ms", contentType: "POST", body: `#iklan Air dah suam sebelum lunch?\n\nBotol air keluli tahan karat dengan penutup kedap. Kapasiti 750ml, cukup untuk separuh hari bekerja.\n\nPautan affiliate: ${link}`, aiGenerated: true });
   await prisma.contentItem.update({ where: { id: draft.id }, data: { isSample: true } });
 
   // 2. Gagal semakan automatik (tiada pendedahan + janji hasil)
@@ -106,12 +105,12 @@ export async function seedSamples(users: Record<string, SessionUser>, programs: 
   await submitForReview(creator, bad.id);
 
   // 3. Menunggu semakan
-  const pending = await createContent(creator, { title: "[CONTOH] Lampu – Facebook Page", productId: lampu.id, platform: "FACEBOOK_PAGE", country: "MY", language: "en", contentType: "POST", body: `${suggestDisclosure("en", "FACEBOOK_PAGE")}\n\nA foldable LED desk lamp with three brightness levels and a USB-C port.\n\n${lampu.links[0].url}` });
+  const pending = await createContent(creator, { title: "[CONTOH] Lampu – Facebook Page", productId: lampu.id, platform: "FACEBOOK_PAGE", country: "MY", language: "en", contentType: "POST", body: `#ad Eyes tired after studying late because the room light is too dim?\n\nA foldable LED desk lamp with three brightness levels, so you can set the light you need.\n\nAffiliate link: ${lampu.links[0].url}` });
   await prisma.contentItem.update({ where: { id: pending.id }, data: { isSample: true } });
   await submitForReview(creator, pending.id);
 
   // 4. Diluluskan reviewer (dua jika risiko tinggi) + pemilik, dijadual dan diterbitkan secara OLOK-OLOK
-  const ok = await createContent(creator, { title: "[CONTOH] Botol – Threads diterbitkan (olok-olok)", productId: botol.id, platform: "THREADS", country: "MY", language: "ms", contentType: "POST", body: `${suggestDisclosure("ms", "THREADS")}\n\nBotol air keluli tahan karat dengan penutup kedap. Kapasiti 750ml.\n\n${link}` });
+  const ok = await createContent(creator, { title: "[CONTOH] Botol – Threads diterbitkan (olok-olok)", productId: botol.id, platform: "THREADS", country: "MY", language: "ms", contentType: "POST", body: `#iklan Penat beli air sejuk setiap petang?\n\nBotol air keluli tahan karat dengan penutup kedap. Kapasiti 750ml.\n\nPautan affiliate: ${link}` });
   await prisma.contentItem.update({ where: { id: ok.id }, data: { isSample: true } });
   await submitForReview(creator, ok.id);
   const first = await reviewContent(reviewer1, ok.id, "APPROVE", "Pendedahan jelas di awal. Dakwaan kapasiti ada sumber.");

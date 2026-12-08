@@ -20,7 +20,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const manage = can(user, "manageProducts");
   const okLink = p.links.find((l) => l.status !== "BROKEN" && l.status !== "EXPIRED");
   const info = {
-    name: p.name, description: p.description, targetAudience: p.targetAudience, languages: p.languages.split(","),
+    name: p.name, description: p.description, targetAudience: p.targetAudience, customerProblem: p.customerProblem, languages: p.languages.split(","),
     priceCents: p.priceCents, currency: p.currency, claims: p.claims.map((c) => ({ text: c.text, sourceUrl: c.sourceUrl })),
     affiliateUrl: okLink?.url ?? null, programName: p.program?.name ?? null,
   };
@@ -126,6 +126,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
         <div className="card">
           <h2 style={{ marginTop: 0 }}>Variasi caption (draf)</h2>
           <p className="note">{DISCLOSURE_NOTE}</p>
+          {!p.customerProblem && <div className="flash error">Isi &quot;masalah harian pelanggan&quot; dalam maklumat produk supaya caption boleh fokus kepada penyelesaian.</div>}
           {!okLink && <div className="flash error">Tiada pautan affiliate yang sah. Tambah pautan sebelum mencipta kandungan.</div>}
           {platforms.flatMap((pl) => (["ms", "en"] as const).filter((lang) => info.languages.includes(lang)).map((lang) => (
             <div key={pl + lang}>
