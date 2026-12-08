@@ -1,0 +1,297 @@
+// Skema data aplikasi. SQLite untuk pembangunan; tukar provider kepada
+// "postgresql" untuk produksi (lihat docs/SETUP.md).
+// Nilai status disimpan sebagai String; senarai nilai sah ada dalam src/lib/constants.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  // Senarai peranan dipisahkan koma: ADMIN,CREATOR,REVIEWER,PUBLISHER
+  roles        String
+  isOwner      Boolean  @default(false)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  contents      ContentItem[] @relation("ContentAuthor")
+  reviews       Review[]
+  ownerApproved ContentItem[] @relation("OwnerApproval")
+}
+
+model AffiliateProgram {
+  id                   String    @id @default(cuid())
+  name                 String
+  network              String
+  terms                String    @default("")
+  promotionRestrictions String   @default("")
+  termsSourceUrl       String?
+  termsReviewedAt      DateTime?
+  active               Boolean   @default(true)
+  createdAt            DateTime  @default(now())
+
+  links    AffiliateLink[]
+  products Product[]
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  name           String
+  description    String
+  targetAudience String
+  countries      String   // kod negara dipisahkan koma, cth "MY"
+  languages      String   // cth "ms,en"
+  priceCents     Int?
+  currency       String   @default("MYR")
+  commissionRate Float?   // peratus, cth 5.5
+  active         Boolean  @default(true)
+  isSample       Boolean  @default(false)
+  programId      String?
+  program        AffiliateProgram? @relation(fields: [programId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  links    AffiliateLink[]
+  claims   ProductClaim[]
+  contents ContentItem[]
+}
+
+model AffiliateLink {
+  id            String    @id @default(cuid())
+  productId     String
+  product       Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  programId     String?
+  program       AffiliateProgram? @relation(fields: [programId], references: [id])
+  // URL disimpan tepat seperti dimasukkan supaya parameter tracking kekal.
+  url           String
+  expiresAt     DateTime?
+  status        String    @default("UNCHECKED") // UNCHECKED | OK | BROKEN | EXPIRED
+  lastCheckedAt DateTime?
+  lastCheckNote String?
+  createdAt     DateTime  @default(now())
+}
+
+model ProductClaim {
+  id          String    @id @default(cuid())
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  text        String
+  sourceUrl   String
+  sourceNote  String    @default("")
+  verifiedAt  DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model ContentItem {
+  id                String    @id @default(cuid())
+  title             String
+  productId         String
+  product           Product   @relation(fields: [productId], references: [id])
+  platform          String    // THREADS | FACEBOOK_PAGE | EMAIL | OTHER
+  country           String    @default("MY")
+  language          String    @default("ms")
+  contentType       String    @default("POST")
+  body              String
+  aiGenerated       Boolean   @default(false)
+  isSample          Boolean   @default(false)
+  status            String    @default("DRAFT")
+  riskLevel         String    @default("LOW") // LOW | MEDIUM | HIGH (daripada semakan automatik terakhir)
+  version           Int       @default(1)
+  authorId          String
+  author            User      @relation("ContentAuthor", fields: [authorId], references: [id])
+  ownerApprovedById String?
+  ownerApprovedBy   User?     @relation("OwnerApproval", fields: [ownerApprovedById], references: [id])
+  ownerApprovedAt   DateTime?
+  submittedAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  versions   ContentVersion[]
+  checkRuns  CheckRun[]
+  reviews    Review[]
+  publishJob PublishJob?
+}
+
+model ContentVersion {
+  id        String      @id @default(cuid())
+  contentId String
+  content   ContentItem @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  version   Int
+  body      String
+  editedBy  String
+  createdAt DateTime    @default(now())
+
+  @@unique([contentId, version])
+}
+
+model Rule {
+  id          String    @id @default(cuid())
+  key         String    // pengenal stabil merentas versi
+  version     Int       @default(1)
+  isCurrent   Boolean   @default(true)
+  name        String
+  description String
+  // Skop: "*" bermaksud semua
+  country     String    @default("*")
+  platform    String    @default("*")
+  programId   String    @default("*")
+  contentType String    @default("*")
+  checkType   String    // lihat src/lib/rules/engine.ts
+  // Konfigurasi JSON (cth senarai frasa, had panjang)
+  config      String    @default("{}")
+  severity    String    @default("MEDIUM") // LOW | MEDIUM | HIGH
+  // Tindakan apabila dicetuskan: NEEDS_REVIEW | FAIL
+  onTrigger   String    @default("NEEDS_REVIEW")
+  enabled     Boolean   @default(true)
+  sourceUrl   String?
+  sourceNote  String    @default("")
+  reviewedAt  DateTime?
+  updatedBy   String?
+  createdAt   DateTime  @default(now())
+
+  @@unique([key, version])
+}
+
+model CheckRun {
+  id             String      @id @default(cuid())
+  contentId      String
+  content        ContentItem @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  contentVersion Int
+  result         String      // PASS | NEEDS_REVIEW | FAIL
+  riskLevel      String
+  // Salinan peraturan (id, key, version, config) yang digunakan, untuk audit
+  rulesSnapshot  String
+  createdAt      DateTime    @default(now())
+
+  findings CheckFinding[]
+}
+
+model CheckFinding {
+  id          String   @id @default(cuid())
+  checkRunId  String
+  checkRun    CheckRun @relation(fields: [checkRunId], references: [id], onDelete: Cascade)
+  ruleId      String
+  ruleKey     String
+  ruleVersion Int
+  ruleName    String
+  label       String   // PASS | NEEDS_REVIEW | FAIL
+  severity    String
+  reason      String
+  excerpt     String   @default("")
+  resolved    Boolean  @default(false)
+  resolvedBy  String?
+  resolvedAt  DateTime?
+}
+
+model Review {
+  id             String      @id @default(cuid())
+  contentId      String
+  content        ContentItem @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  contentVersion Int
+  reviewerId     String
+  reviewer       User        @relation(fields: [reviewerId], references: [id])
+  decision       String      // APPROVE | REJECT
+  comment        String
+  createdAt      DateTime    @default(now())
+}
+
+model PublishJob {
+  id          String      @id @default(cuid())
+  contentId   String      @unique
+  content     ContentItem @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  scheduledAt DateTime
+  timezone    String      @default("Asia/Kuala_Lumpur")
+  status      String      @default("SCHEDULED") // SCHEDULED | PUBLISHED | FAILED | CANCELLED | HELD
+  channel     String      // MOCK | MANUAL_EXPORT | THREADS | FACEBOOK_PAGE
+  postUrl     String?
+  error       String?
+  publishedAt DateTime?
+  createdBy   String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Integration {
+  id              String    @id @default(cuid())
+  kind            String    @unique // THREADS | FACEBOOK_PAGE | EMAIL | SHOPEE_REPORT | TIKTOK_REPORT
+  status          String    @default("NOT_CONFIGURED") // NOT_CONFIGURED | CONFIGURED | VERIFIED | ERROR
+  // Kelayakan disulitkan (AES-256-GCM). Tidak pernah dipaparkan semula.
+  encryptedSecret String?
+  lastError       String?
+  verifiedAt      DateTime?
+  updatedAt       DateTime  @updatedAt
+}
+
+model Settings {
+  id                     Int      @id @default(1)
+  // OWNER_FINAL: kelulusan akhir pemilik diperlukan; TEAM_AUTO: pasukan boleh jadual selepas semua semakan wajib lulus
+  approvalMode           String   @default("OWNER_FINAL")
+  highRiskReviewers      Int      @default(2)
+  publishingPaused       Boolean  @default(false)
+  timezone               String   @default("Asia/Kuala_Lumpur")
+  maxPostsPerDayPerPlatform Int   @default(3)
+  minMinutesBetweenPosts Int      @default(120)
+  reportRecipients       String   @default("")
+  reportMethod           String   @default("IN_APP") // IN_APP | EMAIL (EMAIL hanya selepas integrasi disahkan)
+  reportAnchorDate       DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+model MetricRecord {
+  id         String   @id @default(cuid())
+  productId  String?
+  contentId  String?
+  platform   String?
+  date       DateTime
+  clicks     Int?
+  sales      Int?
+  commissionCents Int?
+  // ACTUAL (API/laporan dibenarkan) | ESTIMATE | SAMPLE
+  dataKind   String
+  source     String
+  createdAt  DateTime @default(now())
+}
+
+model Alert {
+  id         String   @id @default(cuid())
+  kind       String   // LINK_BROKEN | LINK_EXPIRED | PROGRAM_INACTIVE | CONTENT_STALLED | INTEGRATION_FAILED | RULE_CHANGED
+  message    String
+  refType    String?
+  refId      String?
+  resolved   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([kind, refId, resolved])
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  periodStart DateTime
+  periodEnd   DateTime
+  // JSON ringkasan
+  data        String
+  createdAt   DateTime @default(now())
+}
+
+// Audit log tambah-sahaja. Setiap baris menyimpan hash baris sebelumnya
+// supaya sebarang pengubahan terus ke DB dapat dikesan (lihat verifyAuditChain).
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  at        DateTime @default(now())
+  actorId   String?
+  actorName String
+  action    String
+  entity    String
+  entityId  String?
+  details   String   @default("{}")
+  prevHash  String
+  hash      String   @unique
+}
