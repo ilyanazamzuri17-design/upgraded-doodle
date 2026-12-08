@@ -59,7 +59,10 @@ Akaun contoh: `pemilik@example.com` (Admin + pemilik), `creator@example.com`, `r
 
 Sumber peraturan permulaan (disemak 8 Dis 2026) ada dalam [RULE-SOURCES.md](RULE-SOURCES.md). Perkara yang masih tidak pasti disenaraikan di sana.
 
-## 5. Meluluskan kandungan
+## 5. Gaya caption: masalah harian pelanggan
+Setiap produk ada medan **Masalah harian pelanggan**. Variasi caption dibina sebagai: `#iklan` + masalah harian → bagaimana produk membantu → `Pautan affiliate: ...`. Label `#iklan` dikekalkan pendek kerana garis panduan CMCF (berkuat kuasa 1 Dis 2026) memerlukannya; semakan automatik akan menyekat post tanpa label. Peraturan `daily-problem-relevance` meminta reviewer mengesahkan post benar-benar menyelesaikan masalah harian dan gambar yang digunakan berkaitan.
+
+## 5b. Meluluskan kandungan
 1. Creator mencipta draf (atau dari **Produk → Variasi caption**), kemudian **Hantar untuk semakan**. Semakan automatik dijalankan:
    - **Gagal** → kandungan disekat dan dikembalikan sebagai "Perlu pembetulan".
    - **Perlu semakan / Lulus** → masuk "Menunggu semakan".

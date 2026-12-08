@@ -1,5 +1,6 @@
 /**
  * Cadangan strategi dan draf kandungan berasaskan TEMPLAT.
+ * Setiap caption fokus kepada masalah harian pelanggan dan cara produk menyelesaikannya.
  * - Hanya guna maklumat produk dan dakwaan bersumber yang direkod.
  * - Tidak mereka harga, ciri, statistik, testimoni atau hasil.
  * - Semua output dilabel DRAF dan mesti melalui semakan.
@@ -8,6 +9,7 @@ export type ProductInfo = {
   name: string;
   description: string;
   targetAudience: string;
+  customerProblem: string;
   languages: string[];
   priceCents: number | null;
   currency: string;
@@ -16,49 +18,51 @@ export type ProductInfo = {
   programName: string | null;
 };
 
-export const DISCLOSURES: Record<string, Record<string, string>> = {
-  ms: {
-    THREADS: "#iklan Saya mungkin menerima komisen jika anda membeli melalui pautan ini.",
-    FACEBOOK_PAGE: "Iklan: Saya mungkin menerima komisen jika anda membeli melalui pautan ini.",
-    DEFAULT: "Iklan: Saya mungkin menerima komisen jika anda membeli melalui pautan ini.",
-  },
-  en: {
-    THREADS: "#ad I may earn a commission if you buy through this link.",
-    FACEBOOK_PAGE: "Ad: I may earn a commission if you buy through this link.",
-    DEFAULT: "Ad: I may earn a commission if you buy through this link.",
-  },
+/**
+ * Label pendedahan ringkas di awal post. Garis panduan CMCF (1 Dis 2026, para 4.2.3)
+ * meminta label jelas seperti "Iklan"/"Ad"; "Affiliate" boleh digunakan sebagai label
+ * kedua di sebelah pautan (para 4.2.4, 4.9.1). Dikekalkan sependek mungkin supaya
+ * post tetap fokus kepada masalah dan penyelesaian.
+ */
+export const DISCLOSURES: Record<string, { tag: string; linkLabel: string }> = {
+  ms: { tag: "#iklan", linkLabel: "Pautan affiliate" },
+  en: { tag: "#ad", linkLabel: "Affiliate link" },
 };
 
 export const DISCLOSURE_NOTE =
-  "Cadangan pendedahan ini hanya contoh. Ia tidak semestinya memenuhi semua keperluan undang-undang, terma program atau platform. Pastikan ia diletakkan di awal kandungan, bukan di celah hashtag atau di bawah \"lihat lagi\".";
+  "Label ringkas #iklan di awal dan \"Pautan affiliate\" di sebelah pautan ialah cara paling ringkas untuk memenuhi garis panduan CMCF. Ia contoh sahaja, bukan jaminan pematuhan undang-undang.";
 
-export function suggestDisclosure(language: string, platform: string): string {
-  const lang = DISCLOSURES[language] ?? DISCLOSURES.ms;
-  return lang[platform] ?? lang.DEFAULT;
+export function suggestDisclosure(language: string, _platform?: string): string {
+  return (DISCLOSURES[language] ?? DISCLOSURES.ms).tag;
 }
 
-function price(p: ProductInfo) {
-  return p.priceCents !== null ? `RM${(p.priceCents / 100).toFixed(2)}` : null;
+function trimEnd(s: string) {
+  return s.trim().replace(/[.!?]+$/, "");
 }
 
-export function generateCaptions(p: ProductInfo, platform: string, language: string): { label: string; body: string }[] {
-  const d = suggestDisclosure(language, platform);
+/**
+ * Caption berstruktur MASALAH HARIAN → PENYELESAIAN → PAUTAN.
+ * Hanya guna maklumat dan dakwaan bersumber dalam rekod produk; tiada harga, ciri atau hasil rekaan.
+ */
+export function generateCaptions(p: ProductInfo, _platform: string, language: string): { label: string; body: string }[] {
+  const d = DISCLOSURES[language] ?? DISCLOSURES.ms;
   const link = p.affiliateUrl ?? "[PAUTAN AFFILIATE]";
-  const claim = p.claims[0]?.text;
-  const pr = price(p);
-  const ms = language !== "en";
-  const variants = ms
-    ? [
-        { label: "A: Fokus masalah", body: `${d}\n\nUntuk ${p.targetAudience}: ${p.name}. ${p.description}${claim ? `\n\n${claim}` : ""}${pr ? `\n\nHarga semasa direkod: ${pr} (semak harga terkini di pautan).` : ""}\n\n${link}` },
-        { label: "B: Ringkas", body: `${d}\n\n${p.name} – ${p.description}\n\n${link}` },
-        { label: "C: Soalan", body: `${d}\n\nAnda ${p.targetAudience}? Ini ${p.name}.${claim ? ` ${claim}` : ""}\n\nButiran penuh: ${link}` },
-      ]
-    : [
-        { label: "A: Problem-focused", body: `${d}\n\nFor ${p.targetAudience}: ${p.name}. ${p.description}${claim ? `\n\n${claim}` : ""}${pr ? `\n\nRecorded price: ${pr} (check the link for the latest price).` : ""}\n\n${link}` },
-        { label: "B: Short", body: `${d}\n\n${p.name} – ${p.description}\n\n${link}` },
-        { label: "C: Question", body: `${d}\n\nAre you ${p.targetAudience}? Meet ${p.name}.${claim ? ` ${claim}` : ""}\n\nDetails: ${link}` },
-      ];
-  return variants;
+  const problem = trimEnd(p.customerProblem || (language === "en" ? "[daily problem not set]" : "[masalah harian belum diisi]"));
+  const how = trimEnd(p.description);
+  const claim = p.claims[0]?.text ? trimEnd(p.claims[0].text) : null;
+  const linkLine = `${d.linkLabel}: ${link}`;
+  if (language === "en") {
+    return [
+      { label: "A: Problem → solution", body: `${d.tag} ${problem}?\n\n${p.name} helps: ${how}.${claim ? ` ${claim}.` : ""}\n\n${linkLine}` },
+      { label: "B: Everyday moment", body: `${d.tag} For ${p.targetAudience}, this happens every day: ${problem.charAt(0).toLowerCase() + problem.slice(1)}.\n\nWhat helped: ${p.name}. ${how}.\n\n${linkLine}` },
+      { label: "C: Question", body: `${d.tag} Still dealing with this: ${problem.charAt(0).toLowerCase() + problem.slice(1)}?\n\n${how}.${claim ? ` ${claim}.` : ""}\n\n${linkLine}` },
+    ];
+  }
+  return [
+    { label: "A: Masalah → penyelesaian", body: `${d.tag} ${problem}?\n\n${p.name} bantu: ${how}.${claim ? ` ${claim}.` : ""}\n\n${linkLine}` },
+    { label: "B: Situasi harian", body: `${d.tag} Untuk ${p.targetAudience}, ini berlaku hampir setiap hari: ${problem.charAt(0).toLowerCase() + problem.slice(1)}.\n\nYang membantu: ${p.name}. ${how}.\n\n${linkLine}` },
+    { label: "C: Soalan", body: `${d.tag} Masih hadapi masalah ini: ${problem.charAt(0).toLowerCase() + problem.slice(1)}?\n\n${how}.${claim ? ` ${claim}.` : ""}\n\n${linkLine}` },
+  ];
 }
 
 export function generateStrategy(p: ProductInfo, platforms: string[]) {
@@ -72,14 +76,14 @@ export function generateStrategy(p: ProductInfo, platforms: string[]) {
           : "Saluran lain: pastikan ada integrasi rasmi atau terbitkan secara manual.",
   }));
   const ideas = [
-    `Terangkan siapa yang sesuai menggunakan ${p.name} (${p.targetAudience}).`,
-    `Kongsi cara guna ${p.name} berdasarkan penerangan produk.`,
+    `Tunjuk masalah harian sebenar (${p.customerProblem || "isi masalah harian dalam rekod produk"}) dan bagaimana ${p.name} menyelesaikannya.`,
+    `Gambar atau video ${p.name} sebenar sedang digunakan dalam situasi harian itu. Jangan guna gambar yang tidak berkaitan.`,
     ...(p.claims.length ? [`Post satu dakwaan bersumber sahaja setiap kali: "${p.claims[0].text}" dengan rujukan sumber.`] : []),
     "Jawab soalan lazim pembeli (tanpa menjanjikan hasil).",
   ];
   const calendar = Array.from({ length: 4 }, (_, i) => ({ week: i + 1, platform: platforms[i % platforms.length] ?? "THREADS", idea: ideas[i % ideas.length] }));
   const abTests = [
-    { name: "Ayat pembuka", variantA: "Fokus masalah", variantB: "Soalan", metric: "Kadar klik (data sebenar sahaja)" },
+    { name: "Ayat pembuka", variantA: "Masalah → penyelesaian", variantB: "Soalan tentang masalah", metric: "Kadar klik (data sebenar sahaja)" },
     { name: "Masa post", variantA: "Pagi (8-10 pagi)", variantB: "Malam (8-10 malam)", metric: "Klik per post (data sebenar sahaja)" },
   ];
   const metrics = [

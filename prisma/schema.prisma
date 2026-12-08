@@ -47,6 +47,8 @@ model Product {
   name           String
   description    String
   targetAudience String
+  // Masalah harian pelanggan yang produk ini selesaikan (asas setiap caption)
+  customerProblem String  @default("")
   countries      String   // kod negara dipisahkan koma, cth "MY"
   languages      String   // cth "ms,en"
   priceCents     Int?

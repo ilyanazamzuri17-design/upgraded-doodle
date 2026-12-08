@@ -10,6 +10,7 @@ export const productSchema = z.object({
   name: z.string().trim().min(2, "Nama produk wajib").max(200),
   description: z.string().trim().min(5, "Penerangan wajib").max(5000),
   targetAudience: z.string().trim().min(2, "Sasaran pelanggan wajib").max(500),
+  customerProblem: z.string().trim().min(5, "Nyatakan masalah harian pelanggan yang produk ini selesaikan").max(500),
   countries: z.string().trim().min(2).max(100).default("MY"),
   languages: z.string().trim().min(2).max(50).default("ms,en"),
   price: optionalNumber, // dalam RM
@@ -23,7 +24,7 @@ export async function saveProduct(user: SessionUser, input: unknown, id?: string
   requirePermission(user, "manageProducts");
   const d = productSchema.parse(input);
   const data = {
-    name: d.name, description: d.description, targetAudience: d.targetAudience, countries: d.countries.toUpperCase(),
+    name: d.name, description: d.description, targetAudience: d.targetAudience, customerProblem: d.customerProblem, countries: d.countries.toUpperCase(),
     languages: d.languages.toLowerCase(), priceCents: d.price === null ? null : Math.round(d.price * 100), currency: d.currency.toUpperCase(),
     commissionRate: d.commissionRate, programId: d.programId, active: d.active,
   };

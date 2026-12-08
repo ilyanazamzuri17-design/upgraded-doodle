@@ -24,7 +24,7 @@ export default async function NewContent({ searchParams }: { searchParams: SP })
         </div>
         <label>Kandungan<textarea name="body" required rows={8} /></label>
         <div className="note">
-          Cadangan pendedahan: <code>{suggestDisclosure("ms", "THREADS")}</code> / <code>{suggestDisclosure("en", "THREADS")}</code><br />{DISCLOSURE_NOTE}
+          Struktur disyorkan: <strong>{suggestDisclosure("ms")} + masalah harian pelanggan</strong> → bagaimana produk membantu → &quot;Pautan affiliate: ...&quot;. Guna gambar produk sebenar atau situasi berkaitan sahaja.<br />{DISCLOSURE_NOTE}
         </div>
         <button type="submit">Simpan sebagai draf</button>
       </form>

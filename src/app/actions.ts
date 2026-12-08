@@ -66,7 +66,7 @@ export async function changePasswordAction(form: FormData) {
 // ---------- Produk ----------
 function productInput(f: FormData) {
   return {
-    name: s(f, "name"), description: s(f, "description"), targetAudience: s(f, "targetAudience"), countries: s(f, "countries") || "MY",
+    name: s(f, "name"), description: s(f, "description"), targetAudience: s(f, "targetAudience"), customerProblem: s(f, "customerProblem"), countries: s(f, "countries") || "MY",
     languages: s(f, "languages") || "ms,en", price: s(f, "price"), currency: s(f, "currency") || "MYR", commissionRate: s(f, "commissionRate"),
     programId: s(f, "programId"), active: f.has("active") ? bool(f, "active") : true,
   };

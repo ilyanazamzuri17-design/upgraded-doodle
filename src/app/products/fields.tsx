@@ -1,4 +1,4 @@
-type P = { name?: string; description?: string; targetAudience?: string; countries?: string; languages?: string; priceCents?: number | null; currency?: string; commissionRate?: number | null; programId?: string | null; active?: boolean };
+type P = { name?: string; description?: string; targetAudience?: string; customerProblem?: string; countries?: string; languages?: string; priceCents?: number | null; currency?: string; commissionRate?: number | null; programId?: string | null; active?: boolean };
 
 export function ProductFields({ programs, p = {} }: { programs: { id: string; name: string }[]; p?: P }) {
   return (
@@ -6,6 +6,10 @@ export function ProductFields({ programs, p = {} }: { programs: { id: string; na
       <label>Nama produk<input name="name" required defaultValue={p.name} /></label>
       <label>Penerangan<textarea name="description" required defaultValue={p.description} /></label>
       <label>Sasaran pelanggan<input name="targetAudience" required defaultValue={p.targetAudience} /></label>
+      <label>Masalah harian pelanggan yang produk ini selesaikan
+        <textarea name="customerProblem" required rows={2} defaultValue={p.customerProblem} placeholder="cth: Air jadi suam selepas beberapa jam di pejabat, terpaksa beli air sejuk setiap petang" />
+      </label>
+      <span className="note">Setiap caption akan bermula dengan masalah ini, kemudian tunjuk bagaimana produk membantu.</span>
       <div className="row">
         <label>Negara (kod, dipisah koma)<input name="countries" defaultValue={p.countries ?? "MY"} /></label>
         <label>Bahasa (cth ms,en)<input name="languages" defaultValue={p.languages ?? "ms,en"} /></label>
