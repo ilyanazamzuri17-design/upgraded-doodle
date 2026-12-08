@@ -1,7 +1,7 @@
 /**
  * Peraturan permulaan untuk: Malaysia · Threads + Facebook Page · Shopee + TikTok · BM/EN.
  *
- * AMARAN: Ini titik permulaan sahaja, bukan nasihat undang-undang. Peraturan tanpa
+ * AMARAN: Ini titik permulaan sahaja, bukan nasihat undang-undang. Sumber disemak pada 8 Dis 2026.
  * sourceUrl akan sentiasa menanda kandungan untuk semakan manusia sehingga Admin
  * mengisi sumber rasmi dan tarikh semakan. Sumber berita perlu disahkan dengan teks rasmi.
  */
@@ -25,9 +25,9 @@ export function starterRules(programIds: { shopee: string; tiktok: string }): Ru
       }),
       severity: "HIGH",
       onTrigger: "FAIL",
-      sourceUrl: "https://www.thestar.com.my/news/nation/2026/12/04/influencers-now-have-to-own-up-to-any-benefit-received",
+      sourceUrl: "https://contentforum.my/wp-content/uploads/2026/12/Influencer-Guidelines.pdf",
       sourceNote:
-        "Garis panduan influencer Forum Kandungan Komunikasi dan Multimedia Malaysia (CMCF), berkuat kuasa 1 Dis 2026, menurut laporan The Star 4 Dis 2026: label jelas seperti ad/iklan/sponsored/paid partnership; bukan dalam teks kecil, celah hashtag, bio atau di bawah \"read more\". SAHKAN dengan teks rasmi CMCF.",
+        "CMCF, Principles and Standards for Responsible Influencer Marketing and Brand Collaborations (1 Dis 2026). 4.2.3: label utama Ad/Advert/Advertisement/Advertising/Paid Partnership/Sponsored atau setara (cth Iklan). 4.2.4: sp/spon/collab tidak mencukupi; label kedua seperti Affiliate hanya selepas label utama. 4.2.2: bukan dalam teks kecil, celah hashtag, bio sahaja atau di bawah read more. 4.6.1: setiap post. 4.9.1: komisen affiliate didedahkan di mana pautan muncul. Had 125 aksara ialah tafsiran dalaman, bukan angka CMCF.",
     },
     {
       key: "my-income-guarantee",
@@ -44,8 +44,8 @@ export function starterRules(programIds: { shopee: string; tiktok: string }): Ru
       }),
       severity: "HIGH",
       onTrigger: "FAIL",
-      sourceUrl: null,
-      sourceNote: "Berkaitan larangan representasi palsu atau mengelirukan (cth Akta Perlindungan Pengguna 1999). Admin perlu masukkan pautan teks rasmi.",
+      sourceUrl: "https://www.kpdn.gov.my/images/2024/awam/akta/ttpm/Act%20599.pdf",
+      sourceNote: "Akta Perlindungan Pengguna 1999 (Akta 599, cetakan semula 1 Nov 2021, KPDN): s.9 kelakuan mengelirukan, s.10(1)(h) representasi palsu tentang prestasi atau faedah. CMCF Garis Panduan Influencer 2026 5.2.1 (tiada dakwaan berlebihan yang tidak dapat dibuktikan) dan 13.2 (dakwaan potensi pendapatan, rujuk Akta Jualan Langsung dan Skim Anti-Piramid 1993). Senarai frasa ialah tafsiran dalaman.",
     },
     {
       key: "unsupported-claims",
@@ -61,8 +61,8 @@ export function starterRules(programIds: { shopee: string; tiktok: string }): Ru
       }),
       severity: "HIGH",
       onTrigger: "NEEDS_REVIEW",
-      sourceUrl: INTERNAL_SOURCE,
-      sourceNote: "Keperluan pemilik: jangan buat dakwaan produk tanpa sumber yang boleh disemak.",
+      sourceUrl: "https://contentforum.my/wp-content/uploads/2026/12/Influencer-Guidelines.pdf",
+      sourceNote: "CMCF 2026 5.2.1: jangan besar-besarkan prestasi atau buat dakwaan objektif yang tidak dapat dibuktikan; 8.3: produk kesihatan berdaftar perlu disemak (cth carian produk NPRA). Akta 599 s.10(1). Juga keperluan pemilik.",
     },
     {
       key: "stats-testimonials",
@@ -72,8 +72,8 @@ export function starterRules(programIds: { shopee: string; tiktok: string }): Ru
       config: "{}",
       severity: "HIGH",
       onTrigger: "NEEDS_REVIEW",
-      sourceUrl: INTERNAL_SOURCE,
-      sourceNote: "Keperluan pemilik: jangan guna testimoni rekaan, statistik atau hasil yang direka.",
+      sourceUrl: "https://contentforum.my/wp-content/uploads/2026/12/Influencer-Guidelines.pdf",
+      sourceNote: "CMCF 2026 5.1.1: pengendors tidak boleh membuat dakwaan tentang produk yang tidak pernah digunakan; 5.2.1: dakwaan mesti boleh dibuktikan. Juga keperluan pemilik: tiada testimoni atau statistik rekaan.",
     },
     {
       key: "false-urgency",
@@ -85,8 +85,8 @@ export function starterRules(programIds: { shopee: string; tiktok: string }): Ru
       }),
       severity: "MEDIUM",
       onTrigger: "NEEDS_REVIEW",
-      sourceUrl: INTERNAL_SOURCE,
-      sourceNote: "Keperluan pemilik: jangan guna tekanan palsu. Penyemak boleh lulus jika ada bukti tawaran sebenar.",
+      sourceUrl: "https://contentforum.my/wp-content/uploads/2026/12/Influencer-Guidelines.pdf",
+      sourceNote: "CMCF 2026 4.7.4: jangan kata hampir habis atau tawaran akan tamat kecuali benar pada masa itu. Penyemak boleh lulus jika ada bukti tawaran sebenar.",
     },
     {
       key: "price-match",
@@ -143,8 +143,8 @@ export function starterRules(programIds: { shopee: string; tiktok: string }): Ru
       config: JSON.stringify({ message: "Semak Dasar Kandungan Berjenama dan Piawaian Komuniti Meta untuk post ini. Sumber rasmi belum dimasukkan." }),
       severity: "MEDIUM",
       onTrigger: "NEEDS_REVIEW",
-      sourceUrl: null,
-      sourceNote: "Admin perlu masukkan pautan dasar rasmi Meta dan tarikh semakan.",
+      sourceUrl: "https://www.facebook.com/policies/brandedcontent",
+      sourceNote: "Dasar Kandungan Berjenama Meta (pautan rasmi daripada dokumentasi Meta for Developers). Kandungan dasar TIDAK dapat dibaca secara automatik semasa semakan 8 Dis 2026; penyemak perlu membaca sendiri, terutama sama ada pautan affiliate memerlukan label paid partnership. CMCF 4.3.1: label platform boleh mencukupi jika jelas dari awal.",
     },
     {
       key: "shopee-prohibited-content",
@@ -173,14 +173,14 @@ export function starterRules(programIds: { shopee: string; tiktok: string }): Ru
     {
       key: "tiktok-affiliate-terms",
       name: "TikTok Shop Affiliate: semak terma program",
-      description: "Terma TikTok Shop Affiliate untuk Malaysia belum dimasukkan. Semak secara manual sehingga Admin menambah peraturan khusus dan sumber.",
+      description: "Dasar Kandungan TikTok Shop (MY) melarang kandungan yang mengubah hala pengguna keluar platform. Belum pasti sama ada berkongsi pautan affiliate TikTok Shop di Threads/Facebook dibenarkan. Semak sebelum lulus.",
       programId: programIds.tiktok,
       checkType: "MANUAL_CHECK",
-      config: JSON.stringify({ message: "Semak terma TikTok Shop Affiliate (Malaysia) untuk produk dan cara promosi ini. Sumber rasmi belum dimasukkan." }),
+      config: JSON.stringify({ message: "TIDAK PASTI: sahkan dengan TikTok Shop sama ada pautan affiliate TikTok Shop boleh dipromosikan di Threads/Facebook. Semak juga dakwaan mengelirukan, harga dan produk terhad (Dasar Kandungan TikTok Shop MY)." }),
       severity: "MEDIUM",
       onTrigger: "NEEDS_REVIEW",
-      sourceUrl: null,
-      sourceNote: "Admin perlu masukkan pautan terma rasmi TikTok Shop Affiliate dan tarikh semakan.",
+      sourceUrl: "https://seller-my.tiktok.com/university/essay?knowledge_id=10008404",
+      sourceNote: "TikTok Shop Content Policy (MY), bertarikh 16/03/2026: larangan maklumat mengelirukan, dakwaan berlebihan, harga mengelirukan, pengubahan hala luar platform (pautan, nombor, QR), penglibatan palsu. Terma Creator/Affiliate MY khusus belum dijumpai.",
     },
     {
       key: "email-consent",
@@ -191,8 +191,32 @@ export function starterRules(programIds: { shopee: string; tiktok: string }): Ru
       config: "{}",
       severity: "HIGH",
       onTrigger: "NEEDS_REVIEW",
-      sourceUrl: null,
-      sourceNote: "Berkaitan Akta Perlindungan Data Peribadi 2010 (PDPA). Admin perlu masukkan pautan teks rasmi dan garis panduan terkini.",
+      sourceUrl: "https://jknsabah.moh.gov.my/hkm/images/PDPA/pdpa-2010.pdf",
+      sourceNote: "Akta Perlindungan Data Peribadi 2010 (Akta 709): Prinsip Am (persetujuan), Prinsip Notis dan Pilihan, s.43 hak menghalang pemprosesan untuk pemasaran langsung; Peraturan PDP 2013 reg.3 (persetujuan mesti boleh direkod). Pindaan 2024 (Akta A1727) menaikkan denda maksimum ke RM1 juta dan menambah notifikasi pelanggaran data; tarikh kuat kuasa setiap peruntukan perlu disahkan. Salinan teks dari laman kerajaan (MOH), bukan laman JPDP.",
+    },
+    {
+      key: "my-disclosure-language-affiliate",
+      name: "Pendedahan dalam bahasa kandungan dan di setiap pautan affiliate",
+      description: "Label pendedahan mesti dalam bahasa yang sama dengan kandungan, dan pendedahan affiliate perlu jelas di mana pautan atau kod affiliate muncul.",
+      country: "MY",
+      checkType: "MANUAL_CHECK",
+      config: JSON.stringify({ message: "Sahkan label pendedahan dalam bahasa yang sama dengan kandungan (CMCF 4.4.1) dan pendedahan affiliate jelas di mana pautan muncul (CMCF 4.9.1)." }),
+      severity: "LOW",
+      onTrigger: "NEEDS_REVIEW",
+      sourceUrl: "https://contentforum.my/wp-content/uploads/2026/12/Influencer-Guidelines.pdf",
+      sourceNote: "CMCF 2026 4.4.1, 4.4.5, 4.9.1.",
+    },
+    {
+      key: "tiktok-prohibited-content",
+      name: "TikTok Shop: produk dan dakwaan dilarang",
+      description: "Dasar Kandungan TikTok Shop (MY) melarang dakwaan penurunan berat badan oleh produk, ubat preskripsi, produk peningkatan seksual, senjata, tembakau dan dadah.",
+      programId: programIds.tiktok,
+      checkType: "FORBIDDEN_PHRASES",
+      config: JSON.stringify({ phrases: ["turun berat", "kurus cepat", "hilang lemak", "weight loss", "lose weight", "slimming", "ubat kuat", "tahan lama", "sexual enhancement", "senjata", "weapon", "rokok", "vape", "tobacco", "dadah", "preskripsi", "prescription"] }),
+      severity: "HIGH",
+      onTrigger: "FAIL",
+      sourceUrl: "https://seller-my.tiktok.com/university/essay?knowledge_id=10008404",
+      sourceNote: "TikTok Shop Content Policy (MY), 16/03/2026. Senarai frasa ialah tafsiran dalaman; peralatan senaman dan bahan pendidikan dikecualikan daripada larangan pengurusan berat badan.",
     },
   ];
 }

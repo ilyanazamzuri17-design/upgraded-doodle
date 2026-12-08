@@ -57,9 +57,7 @@ Akaun contoh: `pemilik@example.com` (Admin + pemilik), `creator@example.com`, `r
 4. Untuk peraturan baharu, guna borang **Tambah peraturan** (contoh konfigurasi JSON disediakan di bawah borang).
 5. Setiap perubahan mencipta amaran "peraturan berubah" di dashboard.
 
-Peraturan permulaan yang perlu anda sahkan dahulu:
-- `my-disclosure`: berdasarkan laporan berita tentang garis panduan influencer CMCF (berkuat kuasa 1 Dis 2026). Sahkan dengan teks rasmi.
-- `my-income-guarantee`, `email-consent`, `facebook-branded-content`, `tiktok-affiliate-terms`: **tiada sumber rasmi lagi**. Isi pautan rasmi.
+Sumber peraturan permulaan (disemak 8 Dis 2026) ada dalam [RULE-SOURCES.md](RULE-SOURCES.md). Perkara yang masih tidak pasti disenaraikan di sana.
 
 ## 5. Meluluskan kandungan
 1. Creator mencipta draf (atau dari **Produk → Variasi caption**), kemudian **Hantar untuk semakan**. Semakan automatik dijalankan:

@@ -5,7 +5,7 @@ import {
 } from "@/lib/workflow";
 import { processDueJobs, autoScheduleApproved } from "@/lib/publisher";
 import { PermissionError, WorkflowError, type SessionUser } from "@/lib/rbac";
-import { freshDb, draft } from "./helpers";
+import { freshDb, draft, GOOD_BODY } from "./helpers";
 
 let users: Record<string, SessionUser>;
 let productId: string;
@@ -20,8 +20,8 @@ async function approvedByReviewers() {
   const c = await draft(users.creator, productId);
   const r = await submitForReview(users.creator, c.id);
   expect(r.status).toBe("IN_REVIEW");
-  await reviewContent(users.reviewer1, c.id, "APPROVE", "OK 1");
-  await reviewContent(users.reviewer2, c.id, "APPROVE", "OK 2");
+  const r1 = await reviewContent(users.reviewer1, c.id, "APPROVE", "OK 1");
+  if (r1.status === "IN_REVIEW") await reviewContent(users.reviewer2, c.id, "APPROVE", "OK 2");
   return c;
 }
 const future = (min = 60) => new Date(Date.now() + min * 60_000);
@@ -78,7 +78,8 @@ describe("aliran semakan", () => {
   });
 
   it("risiko tinggi memerlukan dua reviewer berbeza apabila ditetapkan", async () => {
-    const c = await draft(users.creator, productId);
+    // "terbaik" mencetuskan dakwaan tanpa sumber (risiko tinggi, perlu semakan)
+    const c = await draft(users.creator, productId, { body: GOOD_BODY.replace("Botol keluli.", "Botol keluli terbaik.") });
     await submitForReview(users.creator, c.id);
     expect((await prisma.contentItem.findUnique({ where: { id: c.id } }))!.riskLevel).toBe("HIGH");
     const r1 = await reviewContent(users.reviewer1, c.id, "APPROVE", "Disemak OK");
@@ -90,7 +91,7 @@ describe("aliran semakan", () => {
 
   it("satu reviewer mencukupi jika tetapan = 1", async () => {
     await prisma.settings.update({ where: { id: 1 }, data: { highRiskReviewers: 1 } });
-    const c = await draft(users.creator, productId);
+    const c = await draft(users.creator, productId, { body: GOOD_BODY.replace("Botol keluli.", "Botol keluli terbaik.") });
     await submitForReview(users.creator, c.id);
     expect((await reviewContent(users.reviewer1, c.id, "APPROVE", "Disemak OK")).status).toBe("AWAITING_OWNER");
   });

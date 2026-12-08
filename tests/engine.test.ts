@@ -63,7 +63,8 @@ describe("enjin peraturan", () => {
   });
 
   it("peraturan tanpa sumber sentiasa menanda untuk semakan manusia", () => {
-    const r = evaluate({ ...base, body: "#iklan Kapasiti 750ml. https://example.com/p?aff_id=ABC" }, rules, ctx);
+    const unsourced = rules.map((x) => (x.key === "my-income-guarantee" ? { ...x, sourceUrl: null } : x));
+    const r = evaluate({ ...base, body: "#iklan Kapasiti 750ml. https://example.com/p?aff_id=ABC" }, unsourced, ctx);
     expect(r.findings.filter((f) => /belum ada sumber/.test(f.reason)).map((f) => f.ruleKey)).toContain("my-income-guarantee");
     expect(r.result).toBe("NEEDS_REVIEW");
   });

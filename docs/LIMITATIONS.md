@@ -1,7 +1,7 @@
 # Had sistem
 
 1. **Tiada jaminan pematuhan.** Semakan automatik berasaskan kata kunci dan corak. Ia boleh terlepas isu (cth dakwaan yang ditulis secara kreatif, imej, video) dan boleh memberi amaran palsu. Ia tidak menggantikan nasihat undang-undang.
-2. **Peraturan permulaan bukan nasihat undang-undang.** Sebahagiannya tiada sumber rasmi lagi, dan satu berdasarkan laporan berita. Admin mesti menyemak dan mengisi sumber rasmi.
+2. **Peraturan permulaan bukan nasihat undang-undang.** Sumber disemak 8 Dis 2026 (lihat RULE-SOURCES.md); beberapa perkara masih tidak pasti dan senarai frasa ialah tafsiran dalaman.
 3. **Hanya teks disemak.** Gambar, video dan teks dalam imej tidak disemak.
 4. **Tiada penerbitan sebenar.** MVP hanya ada penerbit olok-olok (`mock://`). Integrasi Threads/Facebook belum dibina; gunakan eksport CSV/.ics untuk penerbitan manual.
 5. **Tiada e-mel dihantar.** Laporan 14 hari disimpan dalam aplikasi sahaja.

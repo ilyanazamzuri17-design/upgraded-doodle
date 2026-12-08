@@ -39,6 +39,7 @@ Dokumentasi:
 - [docs/SETUP.md](docs/SETUP.md): setup, tambah ahli, kemas kini peraturan, lulus kandungan, hentikan penerbitan
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md): had sistem
 - [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): integrasi yang perlukan akaun/API key
+- [docs/RULE-SOURCES.md](docs/RULE-SOURCES.md): sumber setiap peraturan dan perkara yang belum pasti
 
 ## Stack
 

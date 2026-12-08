@@ -80,7 +80,7 @@ describe("dashboard dan laporan", () => {
   it("laporan 14 hari hanya guna data sebenar dan menyenaraikan tindakan pemilik", async () => {
     const r = await buildReport(new Date(Date.now() - 14 * 86400_000), new Date(Date.now() + 1000));
     expect(r.performance.note).toBe("data tidak tersedia");
-    expect(r.actionsForOwner.join(" ")).toMatch(/sumber rasmi/);
+    expect(r.actionsForOwner.join(" ")).toMatch(/data prestasi sebenar/);
     const p = currentPeriod(new Date("2026-01-01T00:00:00Z"), new Date("2026-01-20T00:00:00Z"));
     expect(p.end.toISOString()).toBe("2026-01-15T00:00:00.000Z");
     expect(p.start.toISOString()).toBe("2026-01-01T00:00:00.000Z");
